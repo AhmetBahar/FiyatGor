@@ -1,0 +1,131 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.metis.fg'
+    compileSdk 34
+
+    archivesBaseName = "FiyatGor"
+
+    defaultConfig {
+        applicationId "com.metis.fg"
+        // Samsung A6 için minimum SDK - API 24 (Android 7.0)
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Samsung A6 için vectorDrawables support
+        vectorDrawables {
+            useSupportLibrary true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
+            // Samsung A6 için release optimizations
+            debuggable false
+            jniDebuggable false
+            renderscriptDebuggable false
+        }
+        debug {
+            debuggable true
+            minifyEnabled false
+            // Samsung A6 için debug ayarları
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    // Samsung A6 için ViewBinding ve DataBinding
+    buildFeatures {
+        viewBinding true
+        dataBinding true
+        buildConfig true
+    }
+
+    compileOptions {
+        // Samsung A6 Java 8 support
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        // Samsung A6 için Kotlin JVM target
+        jvmTarget = '1.8'
+        freeCompilerArgs += ['-Xopt-in=kotlin.RequiresOptIn']
+    }
+
+    // Samsung A6 için lint options
+    lintOptions {
+        abortOnError false
+        checkReleaseBuilds false
+        disable 'MissingTranslation'
+    }
+
+    // Samsung A6 için packaging options
+    packagingOptions {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        }
+    }
+}
+
+dependencies {
+    // === CORE ANDROID LIBRARIES - Samsung A6 uyumlu versiyonlar ===
+    implementation 'androidx.core:core-ktx:1.9.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.8.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // === LIFECYCLE COMPONENTS - Samsung A6 için optimize ===
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2'
+
+    // === CAMERA X - Samsung A6 uyumlu version ===
+    def camerax_version = "1.2.3"
+    implementation "androidx.camera:camera-core:${camerax_version}"
+    implementation "androidx.camera:camera-camera2:${camerax_version}"
+    implementation "androidx.camera:camera-lifecycle:${camerax_version}"
+    implementation "androidx.camera:camera-view:${camerax_version}"
+
+    // === ML KIT BARCODE SCANNING - Samsung A6 optimize ===
+    implementation 'com.google.mlkit:barcode-scanning:17.1.0'
+
+    // === LICENSING SYSTEM DEPENDENCIES - Samsung A6 Compatible ===
+
+    // HTTP Client - Updated for licensing (Samsung A6 compatible)
+    implementation 'com.squareup.okhttp3:okhttp:4.9.3'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.9.3'
+
+    // Coroutines for async licensing operations (Samsung A6 compatible)
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4'
+
+    // JSON handling (already present but keeping for reference)
+    implementation 'org.json:json:20210307'
+
+    // Encrypted SharedPreferences for secure license storage (Samsung A6 compatible)
+    implementation "androidx.security:security-crypto:1.0.0"
+
+    // === TESTING DEPENDENCIES ===
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
+    // === SAMSUNG A6 DEBUGGING ===
+    debugImplementation 'com.facebook.flipper:flipper:0.164.0'
+
+    // === OPTIONAL: ADDITIONAL SECURITY FOR LICENSING ===
+    // Network security (Samsung A6 compatible)
+    implementation 'com.squareup.okhttp3:okhttp-tls:4.9.3'
+
+    // Certificate pinning support (optional)
+    implementation 'com.squareup.okhttp3:okhttp-urlconnection:4.9.3'
+}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Image Type Arrays for AdminActivity -->
+    <string-array name="image_type_entries">
+        <item>🚫 Görsel Kapalı</item>
+        <item>💾 BLOB Formatı</item>
+        <item>📝 Base64 Formatı</item>
+        <item>📁 Dosya Yolu</item>
+    </string-array>
+
+    <string-array name="image_type_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
+    <!-- Image Quality Arrays -->
+    <string-array name="image_quality_entries">
+        <item>🔥 En Yüksek (100)</item>
+        <item>⭐ Yüksek (90)</item>
+        <item>✅ İyi (85)</item>
+        <item>📱 Orta (75)</item>
+        <item>🏃 Hızlı (60)</item>
+        <item>⚡ En Hızlı (40)</item>
+    </string-array>
+
+    <string-array name="image_quality_values">
+        <item>100</item>
+        <item>90</item>
+        <item>85</item>
+        <item>75</item>
+        <item>60</item>
+        <item>40</item>
+    </string-array>
+
+    <!-- Image Size Arrays -->
+    <string-array name="image_size_entries">
+        <item>📱 Küçük (256px)</item>
+        <item>📋 Orta (512px)</item>
+        <item>🖥️ Büyük (1024px)</item>
+        <item>📺 Çok Büyük (1536px)</item>
+        <item>🎬 HD (2048px)</item>
+    </string-array>
+
+    <string-array name="image_size_values">
+        <item>256</item>
+        <item>512</item>
+        <item>1024</item>
+        <item>1536</item>
+        <item>2048</item>
+    </string-array>
+
+</resources>

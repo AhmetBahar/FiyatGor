@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Primary Colors -->
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="colorPrimary">#2196F3</color>
+
+    <!-- FG App Colors -->
+    <color name="bg_primary">#F5F5F5</color>
+    <color name="bg_secondary">#FFFFFF</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_hint">#BDBDBD</color>
+
+    <!-- Button Colors -->
+    <color name="btn_primary">#4CAF50</color>
+    <color name="btn_secondary">#2196F3</color>
+    <color name="btn_tertiary">#757575</color>
+    <color name="btn_danger">#F44336</color>
+
+    <!-- Status Colors -->
+    <color name="status_good">#4CAF50</color>
+    <color name="status_warning">#FF9800</color>
+    <color name="status_error">#F44336</color>
+
+    <!-- Logo Colors -->
+    <color name="logo_primary">#2196F3</color>
+    <color name="logo_secondary">#1976D2</color>
+
+    <!-- Admin Colors -->
+    <color name="admin_primary">#9C27B0</color>
+    <color name="admin_secondary">#7B1FA2</color>
+
+    <!-- Scanner Colors -->
+    <color name="scanner_overlay">#88000000</color>
+    <color name="scanner_border">#FFFFFF</color>
+    <!-- Light Theme Colors -->
+    <color name="purple_40">#6650A4</color>
+    <color name="purple_grey_40">#625B71</color>
+    <color name="pink_40">#7D5260</color>
+
+    <!-- Dark Theme Colors -->
+    <color name="purple_80">#D0BCFF</color>
+    <color name="purple_grey_80">#CCC2DC</color>
+    <color name="pink_80">#EFB8C8</color>
+
+    <!-- Custom colors for FG app -->
+    <color name="bg_default">#667eea</color>
+    <color name="accent">#4CAF50</color>
+    <color name="primary">#2196F3</color>
+    <color name="warning">#FF9800</color>
+    <color name="danger">#F44336</color>
+    <color name="success">#10B981</color>
+    <color name="dark">#1F2937</color>
+    <color name="gray">#6B7280</color>
+    <color name="light_gray">#F3F4F6</color>
+</resources>

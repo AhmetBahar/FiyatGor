@@ -1,0 +1,28 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.FG" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary branding color -->
+        <item name="colorPrimary">@color/purple_40</item>
+        <item name="colorPrimaryVariant">@color/purple_grey_40</item>
+        <item name="colorSecondary">@color/pink_40</item>
+
+        <!-- Customize your theme here. -->
+        <item name="android:statusBarColor">@color/purple_40</item>
+    </style>
+    <!-- Admin -->
+    <style name="Theme.FG.Admin" parent="Theme.FG">
+        <!-- Admin'e özel farklar gerekiyorsa buraya ekle -->
+    </style>
+
+    <!-- Scanner -->
+    <style name="Theme.FG.Scanner" parent="Theme.FG">
+        <!-- Örneğin scanner için tam ekran tema -->
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <!-- Settings -->
+    <style name="Theme.FG.Settings" parent="Theme.FG">
+        <!-- Ayarlar sayfası için ekstra stil -->
+    </style>
+
+</resources>

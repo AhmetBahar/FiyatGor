@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- App Info -->
+    <string name="app_name">FiyatGor</string>
+    <string name="app_logo">FiyatGor Logo</string>
+
+    <!-- Main Activity -->
+    <string name="scan_barcode">📷 Barkod Tara</string>
+    <string name="view_products">📋 Ürünleri Görüntüle</string>
+    <string name="settings">⚙️ Ayarlar</string>
+    <string name="admin_mode_hint">💡 Admin modu için logoya 3 saniye basın</string>
+
+    <!-- Status Messages -->
+    <string name="status_initializing">Sistem başlatılıyor...</string>
+    <string name="status_ready">✅ Sistem hazır</string>
+    <string name="status_no_products">⚠️ Ürün verisi yok</string>
+    <string name="status_no_camera">❌ Kamera izni gerekli</string>
+    <string name="status_no_network">❌ Ağ bağlantısı yok</string>
+
+    <!-- Admin Activity -->
+    <string name="admin_panel">🔧 Admin Panel</string>
+    <string name="data_source">📊 Veri Kaynağı</string>
+    <string name="display_settings">🖥️ Görüntü</string>
+    <string name="network_status">🌐 Ağ</string>
+    <string name="users">👥 Kullanıcılar</string>
+    <string name="system">⚙️ Sistem</string>
+
+    <!-- Barcode Scanner -->
+    <string name="scanner_title">Barkod Tarayıcı</string>
+    <string name="scanner_instruction">Barkodu kameranın önüne getirin</string>
+    <string name="scanner_found">Barkod bulundu: %1$s</string>
+    <string name="scanner_error">Tarayıcı hatası: %1$s</string>
+
+    <!-- Dialogs -->
+    <string name="confirm">Tamam</string>
+    <string name="cancel">İptal</string>
+    <string name="yes">Evet</string>
+    <string name="no">Hayır</string>
+    <string name="save">Kaydet</string>
+    <string name="delete">Sil</string>
+    <string name="edit">Düzenle</string>
+    <string name="add">Ekle</string>
+
+    <!-- Error Messages -->
+    <string name="error_camera_permission">Kamera izni gerekli</string>
+    <string name="error_storage_permission">Depolama izni gerekli</string>
+    <string name="error_network">Ağ bağlantısı hatası</string>
+    <string name="error_file_not_found">Dosya bulunamadı</string>
+    <string name="error_json_parse">JSON çözümleme hatası</string>
+
+    <!-- Success Messages -->
+    <string name="success_saved">✅ Kaydedildi</string>
+    <string name="success_deleted">🗑️ Silindi</string>
+    <string name="success_exported">📤 Dışa aktarıldı</string>
+    <string name="success_imported">📥 İçe aktarıldı</string>
+
+    <!-- Product Management -->
+    <string name="product_name">Ürün Adı</string>
+    <string name="product_price">Fiyat (₺)</string>
+    <string name="product_barcode">Barkod</string>
+    <string name="product_description">Açıklama</string>
+    <string name="product_add">➕ Yeni Ürün Ekle</string>
+    <string name="product_edit">✏️ Ürün Düzenle</string>
+    <string name="product_delete">🗑️ Ürün Sil</string>
+    <string name="product_count">%1$d ürün kayıtlı</string>
+
+    <!-- Settings -->
+    <string name="setting_auto_start">Otomatik başlatma</string>
+    <string name="setting_sound">Ses efektleri</string>
+    <string name="setting_screen_timeout">Ekran zaman aşımı (dakika)</string>
+    <string name="setting_font_size">Font boyutu</string>
+    <string name="setting_show_price">Fiyat göster</string>
+    <string name="setting_show_barcode">Barkod göster</string>
+    <string name="setting_show_description">Açıklama göster</string>
+
+    <!-- API Settings -->
+    <string name="api_url">API URL</string>
+    <string name="api_key">API Key</string>
+    <string name="api_test">🔍 Bağlantıyı Test Et</string>
+    <string name="api_sync">🔄 Verileri Senkronize Et</string>
+
+    <!-- File Operations -->
+    <string name="export_settings">📤 Ayarları Dışa Aktar</string>
+    <string name="import_settings">📥 Ayarları İçe Aktar</string>
+    <string name="backup_create">💾 Yedek Oluştur</string>
+    <string name="backup_restore">📥 Yedeği Geri Yükle</string>
+
+    <!-- System -->
+    <string name="system_restart">🔄 Sistemi Yeniden Başlat</string>
+    <string name="system_factory_reset">🏭 Fabrika Ayarları</string>
+    <string name="system_info">📊 Sistem Bilgileri</string>
+
+</resources>

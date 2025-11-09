@@ -1,0 +1,24 @@
+{
+    "password": "1234",
+    "layout": {
+        "bgColor": "#000000",
+        "fields": [
+            {
+                "label": "Ürün Adı",
+                "dataField": "product_name",
+                "fontSize": 24,
+                "textColor": "#FFFFFF",
+                "x": 50,
+                "y": 80
+            },
+            {
+                "label": "Fiyat",
+                "dataField": "price",
+                "fontSize": 36,
+                "textColor": "#FFD700",
+                "x": 50,
+                "y": 140
+            }
+        ]
+    }
+}

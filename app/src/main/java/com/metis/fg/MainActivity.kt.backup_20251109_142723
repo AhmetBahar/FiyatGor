@@ -1,0 +1,328 @@
+package com.metis.fg
+
+import android.Manifest
+import android.app.AlertDialog
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.util.Log
+import android.view.KeyEvent
+import android.view.View
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.common.InputImage
+import com.metis.fg.databinding.ActivityMainBinding
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.io.File
+import java.util.concurrent.Executors
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private val cameraExecutor = Executors.newSingleThreadExecutor()
+    private val barcodeScanner = BarcodeScanning.getClient()
+    private var isProcessingBarcode = false
+
+    private val coroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private lateinit var licenseManager: LicenseManager
+    private var isLicenseValid = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        licenseManager = LicenseManager(this)
+
+        // GERİ YÜKLENDİ: Ayarlar menüsüne erişim için listener kurulumu
+        setupAdminAccess()
+
+        // İzin kontrolü
+        if (allPermissionsGranted()) {
+            checkLicenseAndProceed()
+        } else {
+            ActivityCompat.requestPermissions(this, REQUIRED_PERMISSIONS, REQUEST_CODE_PERMISSIONS)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isLicenseValid) {
+            initializeApp()
+        }
+        isProcessingBarcode = false // Başka bir ekrandan geri dönüldüğünde yeni barkod okumasına izin ver
+    }
+
+    private fun initializeApp() {
+        val scannerMode = loadScannerMode()
+        Log.d(TAG, "Tarayıcı modu başlatılıyor: $scannerMode")
+        when (scannerMode) {
+            "hardware" -> setupHardwareScanner()
+            "camera" -> setupCameraScanner()
+            else -> setupCameraScanner()
+        }
+    }
+
+    private fun loadScannerMode(): String {
+        return try {
+            val settingsFile = File(filesDir, "app_settings.json")
+            if (settingsFile.exists()) {
+                JSONObject(settingsFile.readText()).optString("scanner_type", "camera")
+            } else { "camera" }
+        } catch (e: Exception) {
+            Log.e(TAG, "Tarayıcı modu ayarları okunamadı", e)
+            "camera"
+        }
+    }
+
+    private fun setupCameraScanner() {
+        Log.d(TAG, "📷 Kamera tarayıcı kuruluyor...")
+        binding.cameraCardView.visibility = View.VISIBLE
+        binding.hardwareScannerInput.visibility = View.GONE
+        binding.scanInstructionText.text = "📷 Barkodu kameraya okutun"
+        startCamera()
+    }
+
+    private fun setupHardwareScanner() {
+        Log.d(TAG, "⌨️ Harici tarayıcı kuruluyor...")
+        ProcessCameraProvider.getInstance(this).get().unbindAll()
+        binding.cameraCardView.visibility = View.GONE
+        binding.hardwareScannerInput.visibility = View.VISIBLE
+        binding.scanInstructionText.text = "⌨️ Harici okuyucu ile tarayın"
+        binding.hardwareScannerInput.requestFocus()
+        binding.hardwareScannerInput.setOnKeyListener { _, keyCode, event ->
+            if (event.action == KeyEvent.ACTION_UP && keyCode == KeyEvent.KEYCODE_ENTER) {
+                val barcode = binding.hardwareScannerInput.text.toString().trim()
+                if (barcode.isNotBlank()) processBarcode(barcode)
+                return@setOnKeyListener true
+            }
+            false
+        }
+    }
+
+    private fun startCamera() {
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
+        cameraProviderFuture.addListener({
+            try {
+                val cameraProvider = cameraProviderFuture.get()
+                val preview = Preview.Builder().build().also { it.setSurfaceProvider(binding.previewView.surfaceProvider) }
+                val imageAnalyzer = ImageAnalysis.Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build().also { it.setAnalyzer(cameraExecutor, ::processImageProxy) }
+                cameraProvider.unbindAll()
+                cameraProvider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageAnalyzer)
+            } catch (e: Exception) { Log.e(TAG, "Kamera başlatılamadı", e) }
+        }, ContextCompat.getMainExecutor(this))
+    }
+
+    @androidx.camera.core.ExperimentalGetImage
+    private fun processImageProxy(imageProxy: ImageProxy) {
+        if (isProcessingBarcode) {
+            imageProxy.close(); return
+        }
+        val mediaImage = imageProxy.image ?: return imageProxy.close()
+        val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+        barcodeScanner.process(image)
+            .addOnSuccessListener { barcodes -> barcodes.firstOrNull()?.rawValue?.takeIf(String::isNotBlank)?.let(::processBarcode) }
+            .addOnFailureListener { e -> Log.e(TAG, "Barkod işlenirken hata oluştu", e) }
+            .addOnCompleteListener { imageProxy.close() }
+    }
+
+    private fun processBarcode(barcode: String) {
+        if (isProcessingBarcode) return
+        isProcessingBarcode = true
+        Log.d(TAG, "Barkod işleniyor: $barcode")
+        runOnUiThread {
+            binding.scanInstructionText.text = "📦 Barkod: $barcode"
+            binding.rootLayout.setBackgroundColor(Color.LTGRAY)
+            binding.rootLayout.postDelayed({ binding.rootLayout.setBackgroundColor(Color.parseColor("#F3F4F6")) }, 150)
+            if (binding.hardwareScannerInput.visibility == View.VISIBLE) {
+                binding.hardwareScannerInput.text.clear()
+            }
+            showProductDisplay(barcode)
+        }
+    }
+
+    private fun showProductDisplay(barcode: String) {
+        val intent = Intent(this, DisplayDesignActivity::class.java).apply { putExtra("BARCODE_DATA", barcode) }
+        startActivity(intent)
+    }
+
+    // --- GERİ YÜKLENDİ: TAM LİSANS YÖNETİMİ AKIŞI ---
+
+    private fun checkLicenseAndProceed() {
+        coroutineScope.launch {
+            val isValid = licenseManager.verifyLicense()
+            runOnUiThread {
+                if (isValid) {
+                    isLicenseValid = true
+                    initializeApp()
+                } else {
+                    isLicenseValid = false
+                    Log.e(TAG, "❌ Lisans geçersiz veya doğrulanamadı.")
+                    binding.scanInstructionText.text = "❌ Lisans Gerekli"
+                    showActivationOptions() // Lisans geçersizse seçenekleri göster
+                }
+            }
+        }
+    }
+
+    private fun showActivationOptions() {
+        val builder = AlertDialog.Builder(this, R.style.AlertDialogCustom)
+        builder.setTitle("Lisans Gerekli")
+        builder.setMessage("Uygulamayı kullanmak için lisansınızı aktive etmeniz gerekmektedir.")
+        builder.setCancelable(false)
+
+        builder.setPositiveButton("Manuel Aktivasyon") { _, _ -> showManualActivationDialog() }
+        builder.setNegativeButton("Cihaz Anahtarını Göster") { _, _ -> showDeviceKeyDialog() }
+        builder.setNeutralButton("Kapat") { _, _ -> finish() }
+        builder.create().show()
+    }
+
+    private fun showDeviceKeyDialog() {
+        val deviceId = licenseManager.getDeviceId()
+        val builder = AlertDialog.Builder(this, R.style.AlertDialogCustom)
+        builder.setTitle("Cihaz Anahtarı")
+
+        val message = TextView(this).apply {
+            text = "Lütfen aşağıdaki cihaz anahtarını kopyalayıp lisans sağlayıcınıza iletin:
+
+$deviceId"
+            setPadding(70, 20, 70, 20)
+            setTextIsSelectable(true)
+        }
+        builder.setView(message)
+
+        builder.setPositiveButton("Kopyala") { _, _ ->
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clip = android.content.ClipData.newPlainText("Cihaz Anahtarı", deviceId)
+            clipboard.setPrimaryClip(clip)
+            Toast.makeText(this, "Cihaz anahtarı kopyalandı!", Toast.LENGTH_SHORT).show()
+        }
+        builder.setNegativeButton("Geri") { dialog, _ ->
+            dialog.dismiss()
+            showActivationOptions() // Önceki menüye dön
+        }
+        builder.setCancelable(false)
+        builder.create().show()
+    }
+
+    private fun showManualActivationDialog() {
+        val builder = AlertDialog.Builder(this, R.style.AlertDialogCustom)
+        builder.setTitle("Manuel Aktivasyon")
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(60, 20, 60, 20)
+        }
+        val infoText = TextView(this).apply { text = "Lütfen size verilen lisans anahtarını aşağıdaki alana yapıştırın." }
+        val input = EditText(this).apply { hint = "Lisans Anahtarı" }
+        container.addView(infoText)
+        container.addView(input)
+        builder.setView(container)
+
+        builder.setPositiveButton("Aktive Et") { _, _ ->
+            val licenseKey = input.text.toString().trim()
+            if (licenseKey.isNotEmpty()) {
+                coroutineScope.launch {
+                    val success = licenseManager.activateLicense(licenseKey)
+                    runOnUiThread {
+                        if (success) {
+                            Toast.makeText(applicationContext, "✅ Lisans başarıyla aktive edildi!", Toast.LENGTH_SHORT).show()
+                            recreate() // Aktiviteyi yeniden başlat
+                        } else {
+                            Toast.makeText(applicationContext, "❌ Geçersiz lisans anahtarı.", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            } else {
+                Toast.makeText(this, "Lütfen bir lisans anahtarı girin.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        builder.setNegativeButton("Geri") { dialog, _ ->
+            dialog.dismiss()
+            showActivationOptions() // Önceki menüye dön
+        }
+        builder.setCancelable(false)
+        builder.create().show()
+    }
+
+
+    // --- GERİ YÜKLENDİ: AYARLAR MENÜSÜNE ŞİFRELİ GİRİŞ ---
+
+    private fun setupAdminAccess() {
+        // Not: activity_main.xml'de `settings_logo` id'li bir view olmalıdır.
+        // Eğer id farklıysa buradan değiştirin.
+        binding.settingsLogo.setOnLongClickListener {
+            showAdminPasswordDialog()
+            true
+        }
+    }
+
+    private fun showAdminPasswordDialog() {
+        val builder = AlertDialog.Builder(this, R.style.AlertDialogCustom)
+        builder.setTitle("Yönetici Girişi")
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(50, 20, 50, 20)
+            }
+        }
+        builder.setView(input)
+        builder.setPositiveButton("Giriş") { _, _ ->
+            // TODO: "1234" yerine AdminActivity'deki şifrenin aynısını kullanın veya güvenli bir yerden okuyun.
+            if (input.text.toString() == "1234") { 
+                startActivity(Intent(this, AdminActivity::class.java))
+            } else {
+                Toast.makeText(this, "Hatalı şifre", Toast.LENGTH_SHORT).show()
+            }
+        }
+        builder.setNegativeButton("İptal") { dialog, _ -> dialog.cancel() }
+        builder.show()
+    }
+
+
+    // --- İZİN YÖNETİMİ ---
+
+    private fun allPermissionsGranted() = REQUIRED_PERMISSIONS.all {
+        ContextCompat.checkSelfPermission(baseContext, it) == PackageManager.PERMISSION_GRANTED
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_CODE_PERMISSIONS) {
+            if (allPermissionsGranted()) {
+                checkLicenseAndProceed()
+            } else {
+                Toast.makeText(this, "Kamera izni olmadan barkod okuyucu çalışamaz.", Toast.LENGTH_LONG).show()
+                finish()
+            }
+        }
+    }
+
+    companion object {
+        private const val TAG = "FG_MainActivity"
+        private const val REQUEST_CODE_PERMISSIONS = 10
+        private val REQUIRED_PERMISSIONS = arrayOf(Manifest.permission.CAMERA)
+    }
+}

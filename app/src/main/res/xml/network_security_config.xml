@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/xml/network_security_config.xml -->
+<network-security-config>
+
+    <!-- Development/Testing domains - Clear text allowed -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Local development -->
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain> <!-- Android Emulator -->
+
+        <!-- Local network ranges -->
+        <domain includeSubdomains="true">192.168.1.1</domain>
+        <domain includeSubdomains="true">192.168.0.1</domain>
+
+        <!-- Add your development server IP -->
+        <domain includeSubdomains="true">192.168.1.100</domain>
+
+        <!-- Add your test domain -->
+        <domain includeSubdomains="true">test-server.local</domain>
+    </domain-config>
+
+    <!-- Production domains - HTTPS only (recommended) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <!-- Add your production domain -->
+        <domain includeSubdomains="true">your-production-server.com</domain>
+        <domain includeSubdomains="true">api.metisfg.com</domain>
+
+        <!-- Pin certificates for extra security (optional) -->
+        <pin-set expiration="2025-12-31">
+            <!-- Replace with your server's certificate SHA-256 pin -->
+            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</pin>
+        </pin-set>
+    </domain-config>
+
+    <!-- Base configuration for all other domains -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- Trust system CAs -->
+            <certificates src="system"/>
+            <!-- Trust user-added CAs (optional) -->
+            <certificates src="user"/>
+        </trust-anchors>
+    </base-config>
+
+    <!-- Debug configurations (remove in production) -->
+    <debug-overrides>
+        <trust-anchors>
+            <!-- Trust user-added CAs for debugging -->
+            <certificates src="user"/>
+            <!-- Trust system CAs -->
+            <certificates src="system"/>
+        </trust-anchors>
+    </debug-overrides>
+
+</network-security-config>
